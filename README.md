@@ -4,16 +4,15 @@ Source of [matx.dev](https://matx.dev), my personal site and blog. A small stati
 
 ## Development
 
-You need stable [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 22.19 or newer. Node only runs [Wrangler](https://developers.cloudflare.com/workers/wrangler/), the Cloudflare CLI.
+You need stable [Rust](https://rustup.rs), [just](https://just.systems) and [Node.js](https://nodejs.org) 22.19 or newer. Node only runs [Wrangler](https://developers.cloudflare.com/workers/wrangler/), the Cloudflare CLI.
 
 ```sh
-npm ci
-npm run dev
+just dev
 ```
 
-This builds the site, serves it at `http://localhost:8787` and rebuilds it when an article, template, asset or source file changes. Reload the page to see the result.
+This installs Wrangler if needed, builds the site, serves it at `http://localhost:8787` and rebuilds it when an article, template, asset or source file changes. Reload the page to see the result.
 
-To only generate the site into `dist/`, run `cargo run`.
+Run `just` to list the other commands. `just check` runs the same checks as CI, and `just build` only generates the site into `dist/`.
 
 ## Writing an article
 
@@ -43,7 +42,7 @@ For a highlighted summary box, use:
 
 Run the `Build and Deploy` workflow manually on `main`. It needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets. On pull requests and pushes to `main`, the same workflow runs the checks without deploying.
 
-To deploy from your machine, run `npm run deploy`. It builds the site first.
+To deploy from your machine, run `just deploy`. It builds the site first.
 
 ## License
 

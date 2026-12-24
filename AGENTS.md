@@ -6,13 +6,11 @@ Static site generator (one Rust binary) plus the content of https://matx.dev. Ou
 
 | Task | Command |
 |---|---|
-| Install Wrangler | `npm ci` |
-| Serve with rebuild on change | `npm run dev` (port 8787, `-- --port N` to change it) |
-| Generate `dist/` only | `cargo run` |
-| Checks, same as CI | `cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked` |
-| Check the deploy without publishing | `npm run deploy -- --dry-run` |
+| Serve with rebuild on change | `just dev` (port 8787, `just dev --port N` to change it) |
+| Generate `dist/` only | `just build` |
+| Checks, same as CI | `just check` (includes a deploy dry run) |
 
-`npm run deploy` publishes to production. Run it only when the user asks.
+`just deploy` publishes to production. Run it only when the user asks. `just dev` and `just deploy` install Wrangler from `package-lock.json` when it is missing or outdated.
 
 Run everything from the repository root. The generator reads `articles/`, `templates/` and `public/` relative to the working directory.
 
@@ -21,16 +19,16 @@ Run everything from the repository root. The generator reads `articles/`, `templ
 - `src/article.rs`: front matter parsing, slugs, dates, Markdown rendering (comrak).
 - `src/highlight.rs`: maps syntect scopes to the four `.tok-*` CSS classes.
 - `src/site.rs`: renders the templates (minijinja) and writes `dist/`. A new page needs an entry in `TEMPLATES` and in `render`.
-- `templates/`: `layout.html` is the base. Pages override its `title`, `description`, `path` and `og_type` blocks, which also fill the canonical and Open Graph tags.
+- `templates/`: `layout.html` is the base. Pages override its `title`, `description`, `path` and `og_type` blocks, which also fill the canonical and Open Graph tags. Articles empty the `nav` block, so their header has only the site name.
 - `public/`: copied unchanged to the root of `dist/`. `_headers` and `_redirects` are Cloudflare configuration files.
 - `wrangler.jsonc`: `build.command` runs the generator for both `dev` and `deploy`.
 
 ## Behavior to know
 
 - The slug comes from the article title, not the file name. Changing a published title changes its URL. The `published_urls_stay_available` test lists the URLs that must exist; add new articles to it.
-- Cloudflare serves `blog/x.html` at `/blog/x` and `cv/index.html` at `/cv/`. A plain static file server does not, so check URLs with `npm run dev`.
+- Cloudflare serves `blog/x.html` at `/blog/x` and `cv/index.html` at `/cv/`. A plain static file server does not, so check URLs with `just dev`.
 - `/` and `/blog/` have the same content. The canonical URL of both is `/`.
-- The build renders every page before it clears `dist/`, so an invalid article fails the build and leaves the previous output in place. `npm run dev` prints the error and keeps serving that output. A deploy fails.
+- The build renders every page before it clears `dist/`, so an invalid article fails the build and leaves the previous output in place. `just dev` prints the error and keeps serving that output. A deploy fails.
 - Front matter is parsed by hand as `key: value` lines, with optional double quotes. It is not YAML.
 - Raw HTML in Markdown is dropped. `:::name` blocks become `<div class="name">`.
 - Files in `public/static/fonts/` are cached for a year as immutable. Rename a font file when its content changes.
