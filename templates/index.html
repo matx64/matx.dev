@@ -1,43 +1,14 @@
-{% extends "layout.html" %} {% block content %}
-<main class="col">
-    <section class="bio">
-        <img
-            src="/static/images/profile.png"
-            alt="Matheus Alves"
-            class="bio-avatar"
-        />
-        <div class="bio-text">
-            <h1 class="bio-name">Matheus Alves</h1>
-            <p>
-                Software engineer focused on backend systems and Rust. Currently
-                working on a database migration tool at
-                <a href="https://eden.dev">Eden</a>.
-            </p>
-            <p>
-                I also tinker on side projects like
-                <a href="https://lohbi.com">lohbi</a> and
-                <a href="https://github.com/matx64/synche">synche</a>. This is
-                where I write about things I find interesting along the way.
-            </p>
-            <div class="bio-links">
-                <a href="https://github.com/matx64">github</a>
-                <a href="https://www.linkedin.com/in/matheustalves/"
-                    >linkedin</a
-                >
-                <a href="mailto:hey.malves@gmail.com">email</a>
-                <a href="/cv/">cv</a>
-            </div>
-        </div>
-    </section>
-
-    <section class="article-list">
-        <span class="section-label">Writing</span>
-        {% for article in articles %}
-        <a class="article-row" href="/blog/{{article.slug}}">
-            <span class="article-title">{{ article.title }}</span>
-            <span class="article-date">{{ article.date }}</span>
-        </a>
-        {% endfor %}
-    </section>
-</main>
-{% endblock content %}
+{% extends "layout.html" %}
+{% block content %}
+    <div class="intro">
+      <img class="avatar" src="/static/images/profile.png" alt="Pixel portrait of Matheus Alves" width="64" height="64">
+      <h1>Matheus Alves</h1>
+    </div>
+    <p class="bio">Software engineer focused on backend systems and Rust. Currently working on a database migration tool at <a href="https://eden.dev">Eden</a>. I also tinker on side projects like <a href="https://lohbi.com">lohbi</a> and <a href="https://github.com/matx64/synche">synche</a>. This is where I write about things I find interesting along the way.</p>
+    <h2 class="writing">Writing</h2>
+    <ul class="posts">
+      {%- for article in articles %}
+      <li><a href="/blog/{{ article.slug }}"><span>{{ article.title }}</span><time datetime="{{ article.date }}">{{ article.display_date }}</time></a></li>
+      {%- endfor %}
+    </ul>
+{%- endblock %}
