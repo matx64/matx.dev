@@ -56,4 +56,4 @@ To deploy from your machine, run `just deploy`. It builds the site first.
 
 ## License
 
-The fonts in `public/static/fonts/` are IBM Plex, under the [SIL Open Font License](public/static/fonts/LICENSE.txt). The header icons are from [Bootstrap Icons](https://icons.getbootstrap.com), under the [MIT License](https://github.com/twbs/icons/blob/main/LICENSE).
+The fonts in `public/static/fonts/` are IBM Plex, under the [SIL Open Font License](public/static/fonts/LICENSE.txt). The header icons, except the CV one, are from [Bootstrap Icons](https://icons.getbootstrap.com), under the [MIT License](https://github.com/twbs/icons/blob/main/LICENSE).

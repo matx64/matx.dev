@@ -38,7 +38,7 @@ Run everything from the repository root. The generator reads `articles/`, `templ
 
 - No JavaScript and no requests to other domains.
 - One stylesheet, `public/static/styles/main.css`. Light and dark themes follow `prefers-color-scheme` through the variables in `:root`.
-- One column, 720px wide at most. No cards, shadows, gradients or animation. The only icons are the header links, inline SVGs from Bootstrap Icons that each need an `aria-label`. `--accent` is the only accent color.
+- One column, 680px wide at most. No cards, shadows, gradients or animation. The only icons are the header links, inline SVGs that each need an `aria-label`. They come from Bootstrap Icons, except the custom CV one. `--accent` is the only accent color.
 - No page scrolls sideways at 390px. Long code lines scroll inside their own block.
 
 ## Conventions
