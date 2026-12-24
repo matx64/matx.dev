@@ -4,14 +4,15 @@
   <id>https://matx.dev/</id>
   <link href="https://matx.dev/"/>
   <link rel="self" href="https://matx.dev/atom.xml"/>
-  <updated>{{ articles[0].date }}T00:00:00Z</updated>
+  <updated>{{ updated }}T00:00:00Z</updated>
   <author><name>Matheus Alves</name></author>
   {%- for article in articles %}
   <entry>
     <title>{{ article.title }}</title>
     <id>https://matx.dev/blog/{{ article.slug }}</id>
     <link href="https://matx.dev/blog/{{ article.slug }}"/>
-    <updated>{{ article.date }}T00:00:00Z</updated>
+    <published>{{ article.date }}T00:00:00Z</published>
+    <updated>{{ article.last_modified }}T00:00:00Z</updated>
     <summary>{{ article.description }}</summary>
     <content type="html">{{ article.body }}</content>
   </entry>

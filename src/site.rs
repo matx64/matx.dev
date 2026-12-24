@@ -47,7 +47,8 @@ fn render(articles: &[Article]) -> Result<Vec<(String, String)>> {
         .iter()
         .map(article_context)
         .collect::<Result<Vec<_>>>()?;
-    let list = context! { articles => listed.clone() };
+    let updated = articles.iter().map(Article::last_modified).max();
+    let list = context! { articles => listed.clone(), updated };
 
     let index = engine.get_template("index.html")?.render(&list)?;
     let mut pages = vec![
@@ -78,6 +79,12 @@ fn article_context(article: &Article) -> Result<Value> {
         date => &article.date,
         display_date => article.display_date()?,
         slug => &article.slug,
+        last_modified => article.last_modified(),
+        update => article.update.as_ref().map(|update| context! {
+            date => &update.date,
+            display_date => &update.display_date,
+            id => &update.id,
+        }),
         body => &article.body,
     })
 }

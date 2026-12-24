@@ -1,7 +1,8 @@
 use crate::Result;
 use crate::highlight::Highlighter;
+use comrak::nodes::NodeValue;
 use comrak::options::Plugins;
-use comrak::{Options, markdown_to_html_with_plugins};
+use comrak::{Arena, Node, Options, format_html_with_plugins, parse_document};
 use std::fs;
 use std::path::Path;
 
@@ -15,6 +16,13 @@ pub struct Article {
     pub date: String,
     pub slug: String,
     pub body: String,
+    pub update: Option<Update>,
+}
+
+pub struct Update {
+    pub date: String,
+    pub display_date: String,
+    pub id: String,
 }
 
 impl Article {
@@ -28,14 +36,22 @@ impl Article {
         let title = field(header, "title")?;
         let date = field(header, "date")?;
         display_date(&date)?;
+        let rendered = render_markdown(body, highlighter)?;
 
         Ok(Self {
             slug: slugify(&title),
             description: field(header, "description")?,
-            body: render_markdown(body, highlighter),
+            body: rendered.html,
+            update: rendered.update,
             title,
             date,
         })
+    }
+
+    pub fn last_modified(&self) -> &str {
+        self.update
+            .as_ref()
+            .map_or(&self.date, |update| &update.date)
     }
 
     pub fn display_date(&self) -> Result<String> {
@@ -125,14 +141,58 @@ fn slugify(title: &str) -> String {
         .join("-")
 }
 
-fn render_markdown(markdown: &str, highlighter: &Highlighter) -> String {
+struct Rendered {
+    html: String,
+    update: Option<Update>,
+}
+
+fn render_markdown(markdown: &str, highlighter: &Highlighter) -> Result<Rendered> {
     let mut options = Options::default();
     options.extension.block_directive = true;
 
     let mut plugins = Plugins::default();
     plugins.render.codefence_syntax_highlighter = Some(highlighter);
 
-    markdown_to_html_with_plugins(markdown, &options, &plugins)
+    let arena = Arena::new();
+    let root = parse_document(&arena, markdown, &options);
+    let update = label_updates(&arena, root)?;
+
+    let mut html = String::new();
+    format_html_with_plugins(root, &options, &mut html, &plugins)?;
+    Ok(Rendered { html, update })
+}
+
+fn label_updates<'a>(arena: &'a Arena<'a>, root: Node<'a>) -> Result<Option<Update>> {
+    let mut latest: Option<Update> = None;
+    let mut count = 0;
+
+    for node in root.descendants().collect::<Vec<_>>() {
+        let date = match &mut node.data_mut().value {
+            NodeValue::BlockDirective(block) if block.info.split(' ').next() == Some("update") => {
+                let date = block.info["update".len()..].trim().to_owned();
+                block.info = "update".to_owned();
+                date
+            }
+            _ => continue,
+        };
+        let display_date = display_date(&date).map_err(|error| format!("update block: {error}"))?;
+
+        count += 1;
+        let id = format!("update-{count}");
+        let label = format!(
+            "<p class=\"update-date\" id=\"{id}\">Update from <time datetime=\"{date}\">{display_date}</time></p>\n"
+        );
+        node.prepend(arena.alloc(NodeValue::Raw(label).into()));
+
+        if latest.as_ref().is_none_or(|latest| latest.date < date) {
+            latest = Some(Update {
+                date,
+                display_date,
+                id,
+            });
+        }
+    }
+    Ok(latest)
 }
 
 #[cfg(test)]
@@ -165,6 +225,36 @@ mod tests {
                 .err()
                 .unwrap_or_else(|| panic!("{from} -> {to} must be rejected"));
             assert!(error.to_string().contains(message), "{error}");
+        }
+    }
+
+    #[test]
+    fn updates() {
+        let highlighter = Highlighter::new();
+        let article = |body: &str| {
+            let source = format!("---\ntitle: t\ndescription: d\ndate: 2025-09-02\n---\n{body}");
+            Article::parse(&source, &highlighter)
+        };
+        let block = |date: &str| format!(":::update {date}\nfix\n:::\n\n");
+
+        for (dates, last_modified, id) in [
+            (&[][..], "2025-09-02", None),
+            (&["2026-01-02"], "2026-01-02", Some("update-1")),
+            (
+                &["2026-01-02", "2026-12-24", "2026-12-24"],
+                "2026-12-24",
+                Some("update-2"),
+            ),
+        ] {
+            let body: String = dates.iter().map(|date| block(date)).collect();
+            let article = article(&body).unwrap();
+            assert_eq!(article.last_modified(), last_modified);
+            assert_eq!(article.update.as_ref().map(|update| update.id.as_str()), id);
+            assert_eq!(article.body.matches("Update from").count(), dates.len());
+        }
+
+        for date in ["", "2026-02-30"] {
+            assert!(article(&block(date)).is_err(), "`{date}` must be rejected");
         }
     }
 }

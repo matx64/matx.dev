@@ -31,6 +31,7 @@ Run everything from the repository root. The generator reads `articles/`, `templ
 - The build renders every page before it clears `dist/`, so an invalid article fails the build and leaves the previous output in place. `just dev` prints the error and keeps serving that output. A deploy fails.
 - Front matter is parsed by hand as `key: value` lines, with optional double quotes. It is not YAML.
 - Raw HTML in Markdown is dropped. `:::name` blocks become `<div class="name">`.
+- `:::update YYYY-MM-DD` blocks get a date label and an `update-N` anchor. The latest one sets the "Updated" link under the title and the `<updated>` date in the feed. Correct facts in published articles with an update block instead of rewriting the original text, unless the user asks for an inline edit.
 - Files in `public/static/fonts/` are cached for a year as immutable. Rename a font file when its content changes.
 
 ## Design rules
@@ -45,4 +46,4 @@ Run everything from the repository root. The generator reads `articles/`, `templ
 - Keep dependencies few. Prefer the standard library for small needs.
 - Avoid code comments.
 - Return errors with the file they refer to instead of panicking.
-- Test only contracts: article parsing and published URLs.
+- Test only contracts: article parsing, update blocks and published URLs.

@@ -98,6 +98,14 @@ time { font-size: 16px; color: var(--muted); }
 
 .tldr p { margin: 0; }
 
+/* Article updates */
+.updated { margin: 2px 0 0; font-size: 16px; }
+.updated time { color: inherit; }
+.prose .update { margin-top: 28px; padding: 18px 20px; background: var(--surface); border-radius: 8px; }
+.update > * { margin: 14px 0 0; }
+.update > .update-date { margin: 0; font-weight: 600; scroll-margin-top: 32px; }
+.update-date time { font-size: inherit; color: inherit; }
+
 /* CV */
 .cv { margin-top: 56px; }
 .cv iframe { display: block; width: 100%; height: 85vh; margin-top: 24px; border: 1px solid var(--line); border-radius: 8px; }

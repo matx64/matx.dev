@@ -54,6 +54,18 @@ The peer design was _identical_ to UDP Broadcast. The only change was in Tokio's
 
 Honestly, since both solutions are so similar, I kinda expected the intermittent issue to persist. It did, but in the opposite direction. Now my desktop wasn't receiving the Mac's pings, while the Mac started working properly. Again, the packets were getting lost at the network interface, not in the application.
 
+:::update 2026-12-24
+I still can't prove what caused the lost packets, but I now have a likely explanation for both cases: **network interfaces**.
+
+- **Broadcast:** Windows is [widely reported](https://github.com/ubihazard/broadcast) to send packets for `255.255.255.255` through only one interface. If you have WSL, Hyper-V or a VPN installed, that can be the wrong one. Sending to the broadcast address of each interface (e.g. `192.168.1.255`) avoids this.
+- **Multicast:** my code joined the group on every interface, but it never chose which interface to send from, so the packets only left through the default one. The fix is to send once per interface.
+
+Two more things to know if you implement either option:
+
+- A peer can receive its own messages. Include a device id in each message and ignore your own.
+- These packets don't cross routers by default, and guest Wi-Fi networks often block traffic between devices.
+:::
+
 I moved to my last resort, mDNS. It seemed more complex to implement, but apparently it's the go-to option for device discovery nowadays.
 
 ## mDNS service discovery
@@ -76,13 +88,25 @@ This behavior encouraged me to add extra checks elsewhere in the app, like error
 
 I've been testing the mDNS implementation for weeks now and **it is working flawlessly** across my MacBook and Windows desktop, no more intermittent issues.
 
-The only configuration I did was on macOS, where I ran these commands to make sure the mDNS service was enabled (just in case, remember I was tilted with the previous issues):
+The only configuration I did was on macOS, to make sure the firewall wasn't blocking mDNS (just in case, remember I was tilted with the previous issues). These commands allow your app to receive incoming packets:
 
 ```sh
-# allow mDNS in macOS
-sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add /usr/libexec/mdnsd
-sudo /usr/libexec/ApplicationFirewall/socketfilterfw --unblock /usr/libexec/mdnsd
+# allow your app in the macOS firewall
+sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add /path/to/your-app
+sudo /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp /path/to/your-app
 ```
+
+:::update 2026-12-24
+Some corrections and details about mDNS:
+
+- **The Service Removed event doesn't come from the network layer.** The mDNS library on the other device triggers it, either when the cached service record expires or when it receives a "goodbye" message. With [mdns-sd](https://crates.io/crates/mdns-sd) 0.14, the crate I used, calling `unregister` before exiting sends that goodbye, and the peer is removed after about 1 second. With only `shutdown`, or if the app crashes, it takes about 2 minutes. So call `unregister` when your app closes.
+- **AirPods aren't discovered through mDNS.** They use Bluetooth, so what I saw in Wireshark probably came from another Apple device. AirDrop also [starts with Bluetooth](https://support.apple.com/guide/security/sec2261183f4), and only then uses mDNS over a direct Wi-Fi connection. AirPlay and network printers are better examples of mDNS.
+- **mDNS isn't more reliable by itself.** It is UDP Multicast under the hood. It worked better for me probably because the library sends on every network interface, which my own code didn't do.
+- Your app also discovers its own service, so ignore your own device id here too.
+- Since macOS 15, apps also need the [Local Network permission](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy) to use broadcast, multicast or mDNS.
+
+Synche's network code has changed completely since I wrote this article, so the links below point to the old versions described here.
+:::
 
 ## Conclusion
 

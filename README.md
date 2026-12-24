@@ -38,6 +38,16 @@ For a highlighted summary box, use:
 :::
 ```
 
+To correct or extend a published article, add an update block next to the text it refers to:
+
+```md
+:::update 2026-12-24
+What changed, in Markdown.
+:::
+```
+
+It renders as a box labelled "Update from Dec 24, 2026". The latest update also shows under the title and in the feed.
+
 ## Deploy
 
 Run the `Build and Deploy` workflow manually on `main`. It needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets. On pull requests and pushes to `main`, the same workflow runs the checks without deploying.
