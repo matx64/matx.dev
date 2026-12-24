@@ -1,43 +1,38 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <meta name="description" content="Matheus Alves's Blog" />
-    <meta
-      name="keywords"
-      content="software engineering, development, rust, coding, blog, Matheus Alves"
-    />
-    <meta name="author" content="Matheus Alves" />
-
-    <meta name="robots" content="index, follow" />
-
-    <meta property="og:title" content="{{ title }}" />
-    <meta property="og:description" content="Matheus Alves's Blog" />
-    <meta
-      property="og:image"
-      content="https://matx.dev/static/images/profile.png"
-    />
-    <meta property="og:url" content="https://matx.dev" />
-    <meta property="og:type" content="website" />
-
-    <link rel="icon" href="/static/images/favicon.png" />
-
-    <link rel="stylesheet" href="/static/styles/main.css" />
-
-    <title>{% block title %}{{ title }}{% endblock title %}</title>
-  </head>
-
-  <body>
-    <nav class="site-nav">
-      <div class="{% block nav_container_class %}col{% endblock nav_container_class %}">
-        <a href="/">matx.dev</a>
-      </div>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}matx.dev{% endblock %}</title>
+  <meta name="description" content="{% block description %}Matheus Alves, software engineer focused on backend systems and Rust.{% endblock %}">
+  <meta name="author" content="Matheus Alves">
+  {%- block meta %}
+  <link rel="canonical" href="https://matx.dev{% block path %}/{% endblock %}">
+  <meta property="og:title" content="{{ self.title() }}">
+  <meta property="og:description" content="{{ self.description() }}">
+  <meta property="og:url" content="https://matx.dev{{ self.path() }}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:image" content="https://matx.dev/static/images/profile.png">
+  {%- endblock %}
+  <link rel="icon" type="image/png" href="/static/images/profile.png">
+  <link rel="alternate" type="application/atom+xml" title="matx.dev" href="/atom.xml">
+  <link rel="preload" href="/static/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/styles/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-name" href="/">matx.dev</a>
+    <nav class="site-nav" aria-label="Links">
+      <a href="https://github.com/matx64">GitHub</a>
+      <a href="https://www.linkedin.com/in/matheustalves/">LinkedIn</a>
+      <a href="mailto:hey.malves@gmail.com">Email</a>
+      <a href="/cv/">CV</a>
     </nav>
-
-    {% block content %}{% endblock content %}
-
-    {% block footer %}{% endblock footer %}
-  </body>
+  </header>
+  <main>
+    {%- block content %}{% endblock %}
+  </main>
+  {%- block footer %}{% endblock %}
+</body>
 </html>

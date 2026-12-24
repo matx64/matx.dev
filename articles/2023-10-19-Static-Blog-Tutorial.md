@@ -1,9 +1,10 @@
 ---
 title: "Building a Custom Static Website Generator in Rust"
-date: "Oct 19, 2023"
+description: "A step by step tutorial for turning Markdown posts into a static blog with Rust and Askama."
+date: 2023-10-19
 ---
 
-In this blog post, we will walk through the development of a custom static website generator in Rust. This generator takes markdown blog posts as input and produces HTML files for your website. The generator's source code is organized into some modules, and we'll explore them step by step. Here's the main structure of the project:
+In this blog post, we will build a custom static website generator in Rust. It takes markdown blog posts as input and produces the HTML files for your website. The source code is split into a few modules, and we'll go through them step by step. Here's the main structure of the project:
 
 ```text
 my_website/
@@ -19,19 +20,19 @@ my_website/
 └── static/
 ```
 
-Let's start by creating the cargo project and adding the required dependencies:
+Let's start by creating the cargo project and adding the dependencies:
 
 ```sh
 cargo new my_website
 cargo add askama -F markdown
-cargo add serde, serde_yaml
+cargo add serde serde_yaml
 ```
 
-### The /blog-posts files
+## The /blog-posts files
 
-The post files will be in this folder, and they are just regular markdown files but with a YAML header on top (constrained by `---`). This header isn't rendered in the final result and serves only for parsing some post metadata. Here's an example:
+The posts live in this folder. They are just regular markdown files with a YAML header on top, between two `---` lines. The header holds the post metadata and isn't rendered in the final result. Here's an example:
 
-**`2023-10-19-Static-Blog-Tutorial.md`**
+`2023-10-19-First-Post.md`
 
 ```yaml
 ---
@@ -42,11 +43,11 @@ date: "Oct 19, 2023"
 ~lorem ipsum~
 ```
 
-### The /templates files
+## The /templates files
 
-This folder stays at root level and our template engine, Askama, will check it for template files. Askama uses regular .html files and `{% %}` or `{{ }}` tags for handling dynamic stuff. My website has only 2 templates - index and post. For the sake of simplicity, I'll only show the important Askama parts for both.
+This folder stays at root level, where our template engine, Askama, looks for template files. Askama uses regular .html files with `{% %}` and `{{ }}` tags for the dynamic stuff. My website has only 2 templates, index and post. To keep it simple, I'll only show the important Askama parts of both.
 
-**`index.html`**
+`index.html`
 
 ```html
 <div>
@@ -64,7 +65,7 @@ This folder stays at root level and our template engine, Askama, will check it f
 </div>
 ```
 
-**`post.html`**
+`post.html`
 
 ```html
 <header>
@@ -75,13 +76,12 @@ This folder stays at root level and our template engine, Askama, will check it f
 <hr />
 <main>
   {{ body|markdown }}
-  <main></main>
 </main>
 ```
 
-### The src/templates.rs Module
+## The src/templates.rs module
 
-This module defines the Askama template structs for rendering the blog posts and the index page of the website: IndexTemplate and PostTemplate.
+This module defines the 2 Askama template structs, `IndexTemplate` for the index page and `PostTemplate` for the blog posts.
 
 ```rust
 use crate::posts::Post;
@@ -103,9 +103,9 @@ pub struct PostTemplate<'a> {
 }
 ```
 
-### The src/posts.rs Module
+## The src/posts.rs module
 
-This module handles the parsing and processing of blog posts. Let's start by importing all necessary modules and defining a Post struct:
+This module loads, parses and renders the blog posts. Let's start with the imports and a `Post` struct:
 
 ```rust
 use crate::templates::PostTemplate;
@@ -124,8 +124,8 @@ pub struct Post {
 
 Now let's add 2 helper functions:
 
-- **`read_posts()`** Reads the contents of all .md files inside /blog-posts.
-- **`split_header_and_body()`** Splits the file contents into header and body parts.
+- `read_posts()` reads the contents of all files inside /blog-posts.
+- `split_header_and_body()` splits the file contents into header and body.
 
 ```rust
 fn read_posts() -> Result<Vec<String>, Box<dyn Error>> {
@@ -165,7 +165,7 @@ fn split_header_and_body(contents: String) -> (String, String) {
 }
 ```
 
-We will now add the **`load_posts()`** function, which uses the 2 helper functions to read the files, parse the header and body and return an array of Posts.
+Now we add the `load_posts()` function, which uses the 2 helpers to read the files, parses each header and returns a vector of posts.
 
 ```rust
 pub fn load_posts() -> Result<Vec<Post>, Box<dyn Error>> {
@@ -193,7 +193,7 @@ pub fn load_posts() -> Result<Vec<Post>, Box<dyn Error>> {
 }
 ```
 
-Lastly, we will add our main posts function: **`render_posts()`**. It iterates through the provided vector of blog post data, converts each post into HTML using a template, and then writes the HTML content to individual files inside `/dist/blog`.
+The last function of this module is `render_posts()`. It renders each post with the template and writes the HTML to its own file inside `/dist/blog`.
 
 ```rust
 pub fn render_posts(posts: &Vec<Post>) -> Result<(), Box<dyn Error>> {
@@ -216,9 +216,9 @@ pub fn render_posts(posts: &Vec<Post>) -> Result<(), Box<dyn Error>> {
 }
 ```
 
-That's it! The **`posts.rs`** module is done and we are now able to handle blog posts. Let's move to the final puzzle piece of the project.
+That's it for `posts.rs`! Only one module left.
 
-### The src/lib.rs Module
+## The src/lib.rs module
 
 This module is the entry point of the application. I will just dump the code and explain later:
 
@@ -283,18 +283,16 @@ fn copy_folder(src: &Path, dest: &Path) -> io::Result<()> {
 }
 ```
 
-The **`main()`** function runs when the application starts and it calls the load_posts() function to load the blog posts, then generates the HTML files for each post and the index page using the render_posts() and render_index() functions, respectively. It also copies static assets from the static/ directory to the ./dist/static/ directory.
+The `main()` function deletes the old `dist` folder and loads the posts with `load_posts()`. Then it generates the HTML files with `render_posts()` and `render_index()`. At the end, `copy_folder()` recursively copies the static assets from `static/` to `dist/static/`.
 
-The copy_folder() function recursively copies files and directories from the static/ directory to ./dist/static/.
+## Wrapping up
 
-### Wrapping Up
-
-The static generator + blog is now fully working. To build we just need to execute the following command:
+The static generator + blog is now working. To build it, call `my_website::main()` from a `src/main.rs` file and run:
 
 ```sh
 cargo run
 ```
 
-All static files are now generated in the `dist` folder! 🎉
+All the files are now in the `dist` folder!
 
-To improve development experience, it's possible to setup a simple server and use cargo-watch to watch for file changes, but this step I will leave it up to you to figure out. (it's available in my [repo](https://github.com/matx64/matx.dev))
+For development, you can set up a simple server and use cargo-watch to rebuild on file changes, but I'll leave that step for you to figure out. My own setup is in my [repo](https://github.com/matx64/matx.dev).
