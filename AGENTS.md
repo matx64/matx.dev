@@ -26,19 +26,19 @@ Run everything from the repository root. The generator reads `articles/`, `templ
 ## Behavior to know
 
 - The slug comes from the article title, not the file name. Changing a published title changes its URL. The `published_urls_stay_available` test lists the URLs that must exist; add new articles to it.
-- Cloudflare serves `blog/x.html` at `/blog/x` and `cv/index.html` at `/cv/`. A plain static file server does not, so check URLs with `just dev`.
+- Cloudflare serves `blog/x.html` at `/blog/x` and redirects `/cv` to the PDF through `public/_redirects`. A plain static file server does not, so check URLs with `just dev`.
 - `/` and `/blog/` have the same content. The canonical URL of both is `/`.
 - The build renders every page before it clears `dist/`, so an invalid article fails the build and leaves the previous output in place. `just dev` prints the error and keeps serving that output. A deploy fails.
 - Front matter is parsed by hand as `key: value` lines, with optional double quotes. It is not YAML.
 - Raw HTML in Markdown is dropped. `:::name` blocks become `<div class="name">`.
-- `:::update YYYY-MM-DD` blocks get a date label and an `update-N` anchor. The latest one sets the "Updated" link under the title and the `<updated>` date in the feed. Correct facts in published articles with an update block instead of rewriting the original text, unless the user asks for an inline edit.
+- `:::update YYYY-MM-DD` blocks get a date label. The latest one sets the "Updated" date next to the publication date and the `<updated>` date in the feed. Correct facts in published articles with an update block instead of rewriting the original text, unless the user asks for an inline edit.
 - Files in `public/static/fonts/` are cached for a year as immutable. Rename a font file when its content changes.
 
 ## Design rules
 
 - No JavaScript and no requests to other domains.
 - One stylesheet, `public/static/styles/main.css`. Light and dark themes follow `prefers-color-scheme` through the variables in `:root`.
-- One column, 720px wide at most. No cards, shadows, gradients, icons or animation. `--accent` is the only accent color.
+- One column, 720px wide at most. No cards, shadows, gradients or animation. The only icons are the header links, inline SVGs from Bootstrap Icons that each need an `aria-label`. `--accent` is the only accent color.
 - No page scrolls sideways at 390px. Long code lines scroll inside their own block.
 
 ## Conventions

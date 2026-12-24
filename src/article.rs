@@ -22,7 +22,6 @@ pub struct Article {
 pub struct Update {
     pub date: String,
     pub display_date: String,
-    pub id: String,
 }
 
 impl Article {
@@ -164,7 +163,6 @@ fn render_markdown(markdown: &str, highlighter: &Highlighter) -> Result<Rendered
 
 fn label_updates<'a>(arena: &'a Arena<'a>, root: Node<'a>) -> Result<Option<Update>> {
     let mut latest: Option<Update> = None;
-    let mut count = 0;
 
     for node in root.descendants().collect::<Vec<_>>() {
         let date = match &mut node.data_mut().value {
@@ -177,19 +175,13 @@ fn label_updates<'a>(arena: &'a Arena<'a>, root: Node<'a>) -> Result<Option<Upda
         };
         let display_date = display_date(&date).map_err(|error| format!("update block: {error}"))?;
 
-        count += 1;
-        let id = format!("update-{count}");
         let label = format!(
-            "<p class=\"update-date\" id=\"{id}\">Update from <time datetime=\"{date}\">{display_date}</time></p>\n"
+            "<p class=\"update-date\">Update from <time datetime=\"{date}\">{display_date}</time></p>\n"
         );
         node.prepend(arena.alloc(NodeValue::Raw(label).into()));
 
         if latest.as_ref().is_none_or(|latest| latest.date < date) {
-            latest = Some(Update {
-                date,
-                display_date,
-                id,
-            });
+            latest = Some(Update { date, display_date });
         }
     }
     Ok(latest)
@@ -237,19 +229,14 @@ mod tests {
         };
         let block = |date: &str| format!(":::update {date}\nfix\n:::\n\n");
 
-        for (dates, last_modified, id) in [
-            (&[][..], "2025-09-02", None),
-            (&["2026-01-02"], "2026-01-02", Some("update-1")),
-            (
-                &["2026-01-02", "2026-12-24", "2026-12-24"],
-                "2026-12-24",
-                Some("update-2"),
-            ),
+        for (dates, last_modified) in [
+            (&[][..], "2025-09-02"),
+            (&["2026-01-02"], "2026-01-02"),
+            (&["2026-12-24", "2026-01-02"], "2026-12-24"),
         ] {
             let body: String = dates.iter().map(|date| block(date)).collect();
             let article = article(&body).unwrap();
             assert_eq!(article.last_modified(), last_modified);
-            assert_eq!(article.update.as_ref().map(|update| update.id.as_str()), id);
             assert_eq!(article.body.matches("Update from").count(), dates.len());
         }
 

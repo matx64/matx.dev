@@ -4,11 +4,10 @@ use minijinja::{Environment, Value, context};
 use std::fs;
 use std::path::Path;
 
-const TEMPLATES: [&str; 6] = [
+const TEMPLATES: [&str; 5] = [
     "layout.html",
     "index.html",
     "article.html",
-    "cv.html",
     "404.html",
     "atom.xml",
 ];
@@ -58,11 +57,11 @@ fn render(articles: &[Article]) -> Result<Vec<(String, String)>> {
             "atom.xml".to_owned(),
             engine.get_template("atom.xml")?.render(&list)?,
         ),
+        (
+            "404.html".to_owned(),
+            engine.get_template("404.html")?.render(context! {})?,
+        ),
     ];
-    for (template, path) in [("cv.html", "cv/index.html"), ("404.html", "404.html")] {
-        let html = engine.get_template(template)?.render(context! {})?;
-        pages.push((path.to_owned(), html));
-    }
     for (article, context) in articles.iter().zip(&listed) {
         let html = engine
             .get_template("article.html")?
@@ -83,7 +82,6 @@ fn article_context(article: &Article) -> Result<Value> {
         update => article.update.as_ref().map(|update| context! {
             date => &update.date,
             display_date => &update.display_date,
-            id => &update.id,
         }),
         body => &article.body,
     })
@@ -131,7 +129,6 @@ mod tests {
             "atom.xml",
             "_headers",
             "_redirects",
-            "cv/index.html",
             "blog/index.html",
             "blog/building-a-custom-static-website-generator-in-rust.html",
             "blog/choosing-depth-in-software.html",

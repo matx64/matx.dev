@@ -7,10 +7,8 @@
 {% block content %}
     <article class="post">
       <h1>{{ article.title }}</h1>
-      <time datetime="{{ article.date }}">{{ article.display_date }}</time>
-      {%- if article.update %}
-      <p class="updated"><a href="#{{ article.update.id }}">Updated <time datetime="{{ article.update.date }}">{{ article.update.display_date }}</time></a></p>
-      {%- endif %}
+      <p class="dates"><time datetime="{{ article.date }}">{{ article.display_date }}</time>
+        {%- if article.update %} · Updated <time datetime="{{ article.update.date }}">{{ article.update.display_date }}</time>{% endif %}</p>
       <div class="prose">
 {{ article.body | safe }}
       </div>

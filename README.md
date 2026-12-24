@@ -46,7 +46,7 @@ What changed, in Markdown.
 :::
 ```
 
-It renders as a box labelled "Update from Dec 24, 2026". The latest update also shows under the title and in the feed.
+It renders as a box labelled "Update from Dec 24, 2026". The latest update date also shows next to the publication date and in the feed.
 
 ## Deploy
 
@@ -56,4 +56,4 @@ To deploy from your machine, run `just deploy`. It builds the site first.
 
 ## License
 
-The fonts in `public/static/fonts/` are IBM Plex, under the [SIL Open Font License](public/static/fonts/LICENSE.txt).
+The fonts in `public/static/fonts/` are IBM Plex, under the [SIL Open Font License](public/static/fonts/LICENSE.txt). The header icons are from [Bootstrap Icons](https://icons.getbootstrap.com), under the [MIT License](https://github.com/twbs/icons/blob/main/LICENSE).
